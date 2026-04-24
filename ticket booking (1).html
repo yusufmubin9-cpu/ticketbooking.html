@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>KPOP Concert Booking</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  color: white;
+  transition: 0.3s;
+}
+
+/* DARK / LIGHT */
+.light {
+  background: #f5f5f5;
+  color: black;
+}
+
+/* NAV */
+nav {
+  display: flex;
+  justify-content: space-between;
+  padding: 15px;
+  background: rgba(0,0,0,0.7);
+  position: sticky;
+  top: 0;
+}
+
+/* HERO WITH IMAGE */
+.hero {
+  height: 100vh;
+  background: 
+    linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+    url('https://i.pinimg.com/1200x/82/d4/85/82d485e4a9feb48ef81c6bc6cd8fba3c.jpg');
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+/* SECTIONS BACKGROUND */
+section {
+  padding: 40px;
+  text-align: center;
+}
+
+#seats {
+  background: 
+    linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)),
+    url('https://images.unsplash.com/photo-1542204165-65bf26472b9b');
+  background-size: cover;
+}
+
+#payment {
+  background: 
+    linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)),
+    url('https://i.pinimg.com/1200x/fa/7b/12/fa7b129e7c9d0943135ccf22813396d4.jpg');
+  background-size: cover;
+}
+
+#ticket {
+  background: 
+    linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.85)),
+    url('https://i.pinimg.com/1200x/de/8a/98/de8a981dae1b443ac01bec06db0cb404.jpg');
+  background-size: cover;
+}
+
+/* BUTTON */
+button {
+  padding: 10px 20px;
+  margin: 10px;
+  cursor: pointer;
+  border: none;
+  border-radius: 5px;
+  background: #ff00cc;
+  color: white;
+}
+
+/* HIDE */
+.hidden {
+  display: none;
+}
+
+/* SEATS */
+#seatContainer {
+  display: grid;
+  grid-template-columns: repeat(8, 45px);
+  gap: 10px;
+  justify-content: center;
+  margin: 20px;
+}
+
+.seat {
+  width: 45px;
+  height: 45px;
+  background: gray;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.seat.selected {
+  background: #ff00cc;
+}
+
+/* PAYMENT */
+input {
+  display: block;
+  margin: 10px auto;
+  padding: 10px;
+}
+
+/* TICKET */
+#ticketBox {
+  background: rgba(0,0,0,0.8);
+  padding: 20px;
+  margin: 20px auto;
+  width: 300px;
+  border-radius: 10px;
+}
+</style>
+
+</head>
+<body>
+
+<nav>
+  <h2>KPOP FEST</h2>
+  <div>
+    <button onclick="toggleTheme()">🌙</button>
+    <button onclick="toggleMusic()">🎵</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <h1>🎤 KPOP FEST 2026</h1>
+  <p>BTS • BLACKPINK • Stray Kids</p>
+  <button onclick="showSection('seats')">Start Booking</button>
+</section>
+
+<!-- SEATS -->
+<section id="seats" class="hidden">
+  <h2>Select Seats 🎟️</h2>
+  <div id="seatContainer"></div>
+  <p id="seatInfo"></p>
+  <button onclick="goToPayment()">Next</button>
+</section>
+
+<!-- PAYMENT -->
+<section id="payment" class="hidden">
+  <h2>💳 Payment</h2>
+
+  <input id="name" placeholder="Full Name">
+  <input placeholder="Card Number">
+  <input placeholder="Expiry">
+  <input placeholder="CVV">
+
+  <h3 id="amount"></h3>
+
+  <button onclick="confirmBooking()">Pay Now</button>
+</section>
+
+<!-- TICKET -->
+<section id="ticket" class="hidden">
+  <h2>🎫 Your Ticket</h2>
+  <div id="ticketBox"></div>
+</section>
+
+<audio id="music" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3">
+</audio>
+
+<script>
+// SEATS
+let seats = document.getElementById("seatContainer");
+let selected = [];
+let pricePerSeat = 200;
+
+let rows = ["A","B","C","D","E","F"];
+
+rows.forEach(row => {
+  for (let i = 1; i <= 8; i++) {
+    let seat = document.createElement("div");
+    seat.classList.add("seat");
+    seat.innerText = row + i;
+
+    seat.onclick = () => {
+      seat.classList.toggle("selected");
+
+      let seatId = row + i;
+
+      if (selected.includes(seatId)) {
+        selected = selected.filter(s => s !== seatId);
+      } else {
+        selected.push(seatId);
+      }
+
+      updateInfo();
+    };
+
+    seats.appendChild(seat);
+  }
+});
+
+function updateInfo() {
+  document.getElementById("seatInfo").innerText =
+    "Seats: " + selected.join(", ") +
+    " | Total: ₹" + selected.length * pricePerSeat;
+}
+
+// NAVIGATION
+function showSection(id) {
+  document.querySelectorAll("section").forEach(sec => sec.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+}
+
+// PAYMENT
+function goToPayment() {
+  if (selected.length === 0) {
+    alert("Select seats!");
+    return;
+  }
+
+  showSection("payment");
+
+  document.getElementById("amount").innerText =
+    "Total: ₹" + selected.length * pricePerSeat;
+}
+
+// BOOKING
+function confirmBooking() {
+  let name = document.getElementById("name").value;
+
+  if (!name) {
+    alert("Enter name!");
+    return;
+  }
+
+  let bookingId = "KPOP" + Math.floor(Math.random() * 10000);
+
+  let data = {
+    name,
+    seats: selected,
+    total: selected.length * pricePerSeat,
+    id: bookingId
+  };
+
+  localStorage.setItem("ticket", JSON.stringify(data));
+
+  showTicket();
+}
+
+// SHOW TICKET
+function showTicket() {
+  let data = JSON.parse(localStorage.getItem("ticket"));
+
+  showSection("ticket");
+
+  document.getElementById("ticketBox").innerHTML = `
+    <p><b>Name:</b> ${data.name}</p>
+    <p><b>Seats:</b> ${data.seats.join(", ")}</p>
+    <p><b>Total:</b> ₹${data.total}</p>
+    <p><b>Booking ID:</b> ${data.id}</p>
+  `;
+}
+
+// THEME
+function toggleTheme() {
+  document.body.classList.toggle("light");
+}
+
+// MUSIC
+let music = document.getElementById("music");
+function toggleMusic() {
+  music.paused ? music.play() : music.pause();
+}
+</script>
+
+</body>
+</html>
